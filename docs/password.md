@@ -40,7 +40,7 @@ That's all. What happens next:
 3. **Every later run** reads the password from the keyring and doesn't ask.
 
 4. **When you change your OneLogin password**, the saved one is rejected; the
-   tool asks for the new one and, once the login works, replaces the saved
+   tool asks for the current one and, once the login works, replaces the saved
    password:
 
     ```text
@@ -98,6 +98,15 @@ password. To look at the saved entry directly:
 screen. Replace `jane` with your username up to the `@`.
 
 ## Change or remove it
+
+To type a new password instead of using the saved one:
+
+```console
+olaar --ask-password
+```
+
+It replaces the saved password after the login works. You can also edit the
+saved entry directly:
 
 ```console
 uvx keyring set onelogin jane    # asks for the new password and saves it

@@ -173,6 +173,8 @@ options:
                         and AWS role
   --save-password       Save the OneLogin password in the system keyring after logging in, so it
                         isn't asked for again
+  --ask-password        Type the OneLogin password instead of using the saved one, which is
+                        replaced after the login works
   --mfa-device MFA_DEVICE
                         MFA device to use without asking, e.g. "OneLogin Protect" or "Google
                         Authenticator" (matches the name shown in the device list)

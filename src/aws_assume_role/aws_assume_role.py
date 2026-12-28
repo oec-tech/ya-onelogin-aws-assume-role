@@ -295,6 +295,31 @@ def get_keyring_account(options, username_or_email):
     return options.keychain_account or username_or_email.split("@")[0]
 
 
+def get_password(options, username_or_email):
+    """
+    Returns (password, keyring_password): the password to log in with, from the
+    options, the keyring or else typed in, and the one saved in the keyring.
+    With --ask-password it is always typed in.
+    """
+    if options.password and not options.ask_password:
+        return options.password, None
+    keyring_password = None
+    if options.keychain_service:
+        account = get_keyring_account(options, username_or_email)
+        try:
+            keyring_password = keyring.get_password(options.keychain_service, account)
+        except Exception as e:
+            ui.warn("Couldn't read the keyring: %s" % e)
+        if options.ask_password:
+            pass
+        elif keyring_password is None:
+            ui.note("No password saved in the keyring yet (service '%s', account '%s')" % (options.keychain_service, account))
+        else:
+            ui.ok("Using the password saved in the keyring")
+            return keyring_password, keyring_password
+    return ui.ask_password(), keyring_password
+
+
 def save_password_to_keyring(options, username_or_email, password, keyring_password):
     """
     After a successful login, stores the password in the system keyring when it
@@ -426,7 +451,8 @@ def assume_role(options):
         if i > 0:
             cmd_otp = None
 
-        if options.cache_saml:
+        # A saved login would skip the password that --ask-password is meant to ask for
+        if options.cache_saml and not options.ask_password:
             cached_data = get_data_from_cache()
             if cached_data:
                 if is_valid_saml_assertion(b64decode(cached_data['saml_response'])):
@@ -472,21 +498,7 @@ def assume_role(options):
                     username_or_email = ui.ask_text("OneLogin username")
 
             if password is None:
-                if options.password:
-                    password = options.password
-                else:
-                    if options.keychain_service:
-                        keychain_account = get_keyring_account(options, username_or_email)
-                        try:
-                            password = keyring_password = keyring.get_password(options.keychain_service, keychain_account)
-                        except Exception as e:
-                            ui.warn("Couldn't read the keyring: %s" % e)
-                        if password is None:
-                            ui.note("No password saved in the keyring yet (service '%s', account '%s')" % (options.keychain_service, keychain_account))
-                        else:
-                            ui.ok("Using the password saved in the keyring")
-                if password is None:
-                    password = ui.ask_password()
+                password, keyring_password = get_password(options, username_or_email)
 
             if app_id is None:
                 if options.app_id:
@@ -505,7 +517,7 @@ def assume_role(options):
 
             username_or_email = result['username_or_email']
             password = result['password']
-            if not options.password:
+            if options.ask_password or not options.password:
                 save_password_to_keyring(options, username_or_email, password, keyring_password)
                 keyring_password = password if options.keychain_service else None
             onelogin_subdomain = result['onelogin_subdomain']

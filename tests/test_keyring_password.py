@@ -68,5 +68,59 @@ class SavePasswordToKeyringTest(unittest.TestCase):
         self.keyring.set_password.assert_not_called()
 
 
+class AskPasswordTest(unittest.TestCase):
+    """Which password assume_role logs in with, and what it saves afterwards."""
+
+    def _run(self, saved, **kwargs):
+        options = aws_assume_role.get_options(['--onelogin-username', 'jane@example.com', '-a', '123456', '-d', 'my-company'])
+        vars(options).update(keychain_service='onelogin', keychain_account=None, save_password=True)
+        vars(options).update(kwargs)
+
+        def log_in(client, username, password, app_id, subdomain, *args, **kw):
+            return {'saml_response': '', 'mfa_verify_info': None, 'username_or_email': username,
+                    'password': password, 'onelogin_subdomain': subdomain}
+        with mock.patch.multiple(aws_assume_role, keyring=mock.DEFAULT, get_client=mock.DEFAULT,
+                                 get_attributes=mock.Mock(side_effect=SystemExit)) as mocks, \
+                mock.patch.object(aws_assume_role, 'get_saml_response', side_effect=log_in) as saml, \
+                mock.patch.object(aws_assume_role, 'get_data_from_cache') as cache, \
+                mock.patch.object(aws_assume_role, 'write_data_to_cache'), \
+                mock.patch.object(aws_assume_role.ui, 'ask_password', return_value='typed') as ask, \
+                redirect_stdout(StringIO()):
+            mocks['keyring'].get_password.return_value = saved
+            with self.assertRaises(SystemExit):
+                aws_assume_role.assume_role(options)
+        cache.assert_not_called()
+        return saml.call_args.args[2], ask, mocks['keyring'].set_password
+
+    def test_uses_the_saved_password_by_default(self):
+        used, ask, save = self._run('saved')
+
+        self.assertEqual(used, 'saved')
+        ask.assert_not_called()
+        save.assert_not_called()
+
+    def test_ask_password_replaces_the_saved_one(self):
+        used, ask, save = self._run('saved', ask_password=True, save_password=False)
+
+        self.assertEqual(used, 'typed')
+        ask.assert_called_once()
+        save.assert_called_once_with('onelogin', 'jane', 'typed')
+
+    def test_ask_password_wins_over_a_configured_password(self):
+        used, _, save = self._run('saved', ask_password=True, password='configured')
+
+        self.assertEqual(used, 'typed')
+        save.assert_called_once_with('onelogin', 'jane', 'typed')
+
+    def test_ask_password_skips_the_cached_login(self):
+        self.assertEqual(self._run('saved', ask_password=True, cache_saml=True)[0], 'typed')
+
+    def test_ask_password_without_a_keyring_saves_nothing(self):
+        used, _, save = self._run(None, ask_password=True, save_password=False, keychain_service=None)
+
+        self.assertEqual(used, 'typed')
+        save.assert_not_called()
+
+
 if __name__ == '__main__':
     unittest.main()
