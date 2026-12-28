@@ -258,7 +258,7 @@ requiring a manual OTP Code
 
 #### Avoid typing your password
 
-The tool can read your OneLogin password from the system keyring: Windows Credential Manager, macOS Keychain, or the Secret Service on Linux. The easiest way to set it up is to add `save-password: true` to `config.yaml`: the first run asks for the password and saves it after a successful login, and later runs read it from the keyring. See the [password docs](https://oec-tech.github.io/ya-onelogin-aws-assume-role/password/) for checking, changing and removing it. You can also store it yourself with `keyring set onelogin <username before the @>`.
+The tool can read your OneLogin password from the system keyring: Windows Credential Manager, macOS Keychain, or the Secret Service on Linux. The easiest way to set it up is to add `save-password: true` to `config.yaml`: the first run asks for the password and saves it after a successful login, and later runs read it from the keyring. See the [password docs](https://oec-tech.github.io/ya-onelogin-aws-assume-role/password/) for checking, changing and removing it. To type a new password instead of using the saved one, run `olaar --ask-password`; it replaces the saved one after the login works. You can also store it yourself with `keyring set onelogin <username before the @>`.
 
 Once a keyring service is set, the tool offers to save the password whenever it has to ask for it, and updates the saved password when it was wrong (e.g. after you changed it in OneLogin) or has expired.
 
