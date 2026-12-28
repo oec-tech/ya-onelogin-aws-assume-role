@@ -123,7 +123,10 @@ def ask_password(label="OneLogin password"):
             raise
         except Exception:
             pass
-    return getpass.getpass("\n%s: " % label)
+    try:
+        return getpass.getpass("\n%s: " % label)
+    except EOFError:
+        sys.exit("\nNo input to answer the prompt above: stdin reached end of file.")
 
 
 def confirm(question, default=True):

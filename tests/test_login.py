@@ -6,6 +6,8 @@
 import os
 import sys
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
@@ -129,6 +131,59 @@ class WaitForPushTest(unittest.TestCase):
             result = login.wait_for_push(self.client, 1, 2, 'state', _response('pending'), 3)
 
         self.assertEqual(result.type, 'pending')
+
+
+class RejectedLoginTest(unittest.TestCase):
+    """get_saml_response when OneLogin rejects the username and password."""
+
+    def _log_in(self, errors, typed=()):
+        client = mock.Mock(error=None, error_description=None)
+        errors = list(errors)
+
+        def assertion(*args):
+            if errors:
+                client.error, client.error_description = errors.pop(0)
+                return None
+            client.error = client.error_description = None
+            return mock.Mock(type='success', mfa=None, saml_response='saml')
+        client.get_saml_assertion.side_effect = assertion
+        output = StringIO()
+        with mock.patch.object(login.ui, 'ask_password', side_effect=list(typed)) as ask, redirect_stdout(output):
+            try:
+                result = login.get_saml_response(client, 'jane', 'old', '123456', 'my-company')
+            except SystemExit as e:
+                result = e
+        return result, client, ask, output.getvalue()
+
+    def test_asks_for_a_new_password_when_it_expired(self):
+        result, client, ask, output = self._log_in([('401', 'Authentication Failed: Password expired')], ['new'])
+
+        self.assertEqual(result['password'], 'new')
+        ask.assert_called_once()
+        self.assertEqual([call.args[1] for call in client.get_saml_assertion.call_args_list], ['old', 'new'])
+        self.assertIn('password has expired', output)
+        self.assertIn('https://my-company.onelogin.com', output)
+
+    def test_asks_again_while_the_password_is_still_expired(self):
+        result, _, ask, _ = self._log_in([('401', 'Authentication Failed: Password expired')] * 2, ['old', 'new'])
+
+        self.assertEqual(result['password'], 'new')
+        self.assertEqual(ask.call_count, 2)
+
+    def test_another_rejection_stops_without_retrying(self):
+        result, client, ask, output = self._log_in([('401', 'Authentication Failed: User is locked')])
+
+        self.assertEqual(result.code, 1)
+        ask.assert_not_called()
+        client.get_saml_assertion.assert_called_once()
+        self.assertIn('User is locked', output)
+        self.assertNotIn('app id', output)
+
+    def test_an_unknown_error_hints_at_the_app_id(self):
+        result, _, _, output = self._log_in([('400', 'Something else')])
+
+        self.assertEqual(result.code, 1)
+        self.assertIn('app id', output)
 
 
 if __name__ == '__main__':
