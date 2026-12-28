@@ -223,6 +223,17 @@ def is_password_expired(error_description):
     return "password expired" in str(error_description).lower()
 
 
+def can_retry_password(error_description):
+    """
+    Whether another password may fix a rejected login. OneLogin's wording varies
+    and can be a bare "Authentication Failed", so this covers every rejection
+    except the ones where the account itself is blocked.
+    """
+    reason = str(error_description).lower()
+    return reason.startswith("authentication failed") and not any(
+        word in reason for word in ("locked", "suspended", "disabled", "inactive", "not active"))
+
+
 def get_saml_response(client, username_or_email, password, app_id, onelogin_subdomain, ip=None, mfa_verify_info=None, cmd_otp=None,
                       mfa_device=None, poll_interval=DEFAULT_MFA_POLL_INTERVAL):
     saml_endpoint_response = client.get_saml_assertion(username_or_email, password, app_id, onelogin_subdomain, ip)
@@ -244,6 +255,10 @@ def get_saml_response(client, username_or_email, password, app_id, onelogin_subd
                     ui.error("Your OneLogin password has expired")
                     ui.note("  Change it at https://%s.onelogin.com, then type the new one here." % onelogin_subdomain)
                     password = ui.ask_password("New OneLogin password")
+                elif can_retry_password(client.error_description):
+                    ui.error("OneLogin rejected the login: %s" % client.error_description)
+                    ui.note("  The password is probably wrong or was changed. Type the current one, or press Ctrl+C to stop.")
+                    password = ui.ask_password()
                 elif client.error_description == "username is empty":
                     ui.error("The username is empty")
                     username_or_email = ui.ask_text("OneLogin username")

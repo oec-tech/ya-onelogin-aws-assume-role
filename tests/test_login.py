@@ -170,7 +170,17 @@ class RejectedLoginTest(unittest.TestCase):
         self.assertEqual(result['password'], 'new')
         self.assertEqual(ask.call_count, 2)
 
-    def test_another_rejection_stops_without_retrying(self):
+    def test_asks_for_the_password_when_onelogin_gives_no_known_reason(self):
+        for reason in ('Authentication Failed', 'Authentication Failed: Something new'):
+            with self.subTest(reason):
+                result, client, ask, output = self._log_in([('401', reason)], ['new'])
+
+                self.assertEqual(result['password'], 'new')
+                ask.assert_called_once()
+                self.assertEqual(client.get_saml_assertion.call_count, 2)
+                self.assertIn(reason, output)
+
+    def test_a_blocked_account_stops_without_retrying(self):
         result, client, ask, output = self._log_in([('401', 'Authentication Failed: User is locked')])
 
         self.assertEqual(result.code, 1)

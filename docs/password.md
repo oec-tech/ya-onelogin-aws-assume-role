@@ -40,7 +40,7 @@ That's all. What happens next:
 3. **Every later run** reads the password from the keyring and doesn't ask.
 
 4. **When you change your OneLogin password**, the saved one is rejected; the
-   tool asks for the new one and, once the login works, replaces the saved
+   tool asks for the current one and, once the login works, replaces the saved
    password:
 
     ```text
