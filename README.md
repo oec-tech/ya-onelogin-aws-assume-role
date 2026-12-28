@@ -2,9 +2,9 @@ ya-onelogin-aws-assume-role (unofficial fork)
 =============================================
 
 > [!WARNING]
-> **Unofficial fork.** This is a community fork. It is not the official OneLogin tool and is not supported by OneLogin. The original project is [onelogin/onelogin-python-aws-assume-role](https://github.com/onelogin/onelogin-python-aws-assume-role). The `onelogin-aws-assume-role` package on PyPI is the upstream release. This fork is the package `ya-onelogin-aws-assume-role` ("yet another"), with the commands `ya-onelogin-aws-assume-role`, `olaar` (short) and `onelogin-aws-assume-role` (the original name). Install it from git:
+> **Unofficial fork.** This is a community fork. It is not the official OneLogin tool and is not supported by OneLogin. The original project is [onelogin/onelogin-python-aws-assume-role](https://github.com/onelogin/onelogin-python-aws-assume-role). The `onelogin-aws-assume-role` package on PyPI is the upstream release. This fork is the package `ya-onelogin-aws-assume-role` ("yet another"), with the commands `ya-onelogin-aws-assume-role`, `olaar` (short) and `onelogin-aws-assume-role` (the original name). Install it from PyPI:
 >
-> `uv tool install --force git+https://github.com/oec-tech/ya-onelogin-aws-assume-role`
+> `uv tool install --force ya-onelogin-aws-assume-role`
 >
 > **Documentation:** https://oec-tech.github.io/ya-onelogin-aws-assume-role/
 
@@ -14,7 +14,7 @@ Users will be able to choose from among multiple AWS roles in multiple AWS accou
 
 This is really useful for customers that run complex environments with multiple AWS accounts, roles and many different people that need periodic access as it saves manually generating and managing AWS credentials.
 
-This repository contains a python script at [src/aws_assume_role/aws_assume_role.py](src/aws_assume_role/aws_assume_role.py) that you can execute using `onelogin-aws-assume-role` in order to retrieve the AWS credentials.
+This repository contains a python script at [src/aws_assume_role/aws_assume_role.py](https://github.com/oec-tech/ya-onelogin-aws-assume-role/blob/master/src/aws_assume_role/aws_assume_role.py) that you can execute using `onelogin-aws-assume-role` in order to retrieve the AWS credentials.
 
 OneLogin's Smart MFA cannot be enforced with OneLogin's AWS CLI utility
 
@@ -40,12 +40,14 @@ The project is hosted at github. You can download it from:
 
 #### Pypi
 
-The [`onelogin-aws-assume-role`](https://pypi.org/project/onelogin-aws-assume-role/) package on PyPI is the upstream OneLogin release and doesn't include this fork's changes. Install the fork from git instead, as an isolated command-line tool with [uv](https://docs.astral.sh/uv/) (works on Windows too) or [pipx](https://pipx.pypa.io/):
+The [`onelogin-aws-assume-role`](https://pypi.org/project/onelogin-aws-assume-role/) package on PyPI is the upstream OneLogin release and doesn't include this fork's changes. Install this fork's package, [`ya-onelogin-aws-assume-role`](https://pypi.org/project/ya-onelogin-aws-assume-role/), as an isolated command-line tool with [uv](https://docs.astral.sh/uv/) (works on Windows too) or [pipx](https://pipx.pypa.io/):
 
 ```
-uv tool install --force git+https://github.com/oec-tech/ya-onelogin-aws-assume-role
-pipx install git+https://github.com/oec-tech/ya-onelogin-aws-assume-role
+uv tool install --force ya-onelogin-aws-assume-role
+pipx install ya-onelogin-aws-assume-role
 ```
+
+To update later, run `uv tool upgrade ya-onelogin-aws-assume-role` or `pipx upgrade ya-onelogin-aws-assume-role`.
 
 Either one keeps the tool and its dependencies isolated while still putting `ya-onelogin-aws-assume-role`, `olaar` (short) and `onelogin-aws-assume-role` (the original name) on your PATH.
 
@@ -92,7 +94,7 @@ Every command-line option can be set in a YAML file, so a plain `onelogin-aws-as
 3. `config.yaml` in the folder given with `-c` / `--config-file-path`
 4. `~/.onelogin/config.yaml` (on Windows, `C:\Users\<you>\.onelogin\config.yaml`)
 
-Use the option names without the leading dashes (`onelogin-username` and `onelogin_username` both work, as do the dest names such as `username`). See [`config.yaml.template`](config.yaml.template):
+Use the option names without the leading dashes (`onelogin-username` and `onelogin_username` both work, as do the dest names such as `username`). See [`config.yaml.template`](https://github.com/oec-tech/ya-onelogin-aws-assume-role/blob/master/config.yaml.template):
 
 ```yaml
 client_id: "..."               # OneLogin API credentials (-i / -s)
@@ -418,4 +420,4 @@ The gem is available as open source under the terms of the [MIT License](http://
 
 ## Code of Conduct
 
-Everyone interacting in the OneLogin Assume AWS Role project’s codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](CODE_OF_CONDUCT.md).
+Everyone interacting in the OneLogin Assume AWS Role project’s codebases, issue trackers, chat rooms and mailing lists is expected to follow the [code of conduct](https://github.com/oec-tech/ya-onelogin-aws-assume-role/blob/master/CODE_OF_CONDUCT.md).

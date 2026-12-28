@@ -1,8 +1,9 @@
 # Install
 
-The tool needs Python 3.10 or newer. Install it straight from this fork's
-repository: the `onelogin-aws-assume-role` package on PyPI is the upstream
-release and doesn't include this fork's changes.
+The tool needs Python 3.10 or newer. Install it from PyPI as
+[`ya-onelogin-aws-assume-role`](https://pypi.org/project/ya-onelogin-aws-assume-role/).
+The similarly named `onelogin-aws-assume-role` package is the upstream release
+and doesn't include this fork's changes.
 
 The package is called `ya-onelogin-aws-assume-role` and installs three
 commands that do the same thing:
@@ -27,8 +28,8 @@ puts the command on your `PATH`.
     # Install uv once
     powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 
-    # Install or update the tool
-    uv tool install --force git+https://github.com/oec-tech/ya-onelogin-aws-assume-role
+    # Install the tool
+    uv tool install --force ya-onelogin-aws-assume-role
     ```
 
 === "macOS / Linux"
@@ -37,25 +38,29 @@ puts the command on your `PATH`.
     # Install uv once
     curl -LsSf https://astral.sh/uv/install.sh | sh
 
-    # Install or update the tool
-    uv tool install --force git+https://github.com/oec-tech/ya-onelogin-aws-assume-role
+    # Install the tool
+    uv tool install --force ya-onelogin-aws-assume-role
     ```
 
 If the command isn't found afterwards, run `uv tool update-shell` and open a new
 terminal.
 
+To update later, run `uv tool upgrade ya-onelogin-aws-assume-role`. If you
+installed the tool from git before, run the install command above once to switch
+to the PyPI releases.
+
 To try it without installing:
 
 ```console
-uvx --from git+https://github.com/oec-tech/ya-onelogin-aws-assume-role olaar --help
+uvx --from ya-onelogin-aws-assume-role olaar --help
 ```
 
 ## With pipx or pip
 
 ```console
-pipx install git+https://github.com/oec-tech/ya-onelogin-aws-assume-role
+pipx install ya-onelogin-aws-assume-role
 # or, inside a virtualenv
-pip install git+https://github.com/oec-tech/ya-onelogin-aws-assume-role
+pip install ya-onelogin-aws-assume-role
 ```
 
 ## Prerequisites in OneLogin and AWS
