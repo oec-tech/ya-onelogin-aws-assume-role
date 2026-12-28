@@ -24,7 +24,7 @@ JSON_KEYS = {
 }
 JSON_PROFILE_KEYS = ('aws_account_id', 'aws_role_name', 'aws_region', 'app_id')
 # Only make sense on the command line
-CLI_ONLY = ('help', 'config', 'overlays', 'otp')
+CLI_ONLY = ('help', 'config', 'overlays', 'otp', 'ask_password')
 
 
 def build_parser():
@@ -154,6 +154,11 @@ def build_parser():
                         default=False,
                         action="store_true",
                         help="Save the OneLogin password in the system keyring after logging in, so it isn't asked for again")
+    parser.add_argument("--ask-password",
+                        dest="ask_password",
+                        default=False,
+                        action="store_true",
+                        help="Type the OneLogin password instead of using the saved one, which is replaced after the login works")
     parser.add_argument("--mfa-device",
                         dest="mfa_device",
                         help="MFA device to use without asking, e.g. \"OneLogin Protect\" or \"Google Authenticator\" (matches the name shown in the device list)")

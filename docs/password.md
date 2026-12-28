@@ -99,6 +99,15 @@ screen. Replace `jane` with your username up to the `@`.
 
 ## Change or remove it
 
+To type a new password instead of using the saved one:
+
+```console
+olaar --ask-password
+```
+
+It replaces the saved password after the login works. You can also edit the
+saved entry directly:
+
 ```console
 uvx keyring set onelogin jane    # asks for the new password and saves it
 uvx keyring del onelogin jane    # removes it; the tool asks again next time
