@@ -41,7 +41,7 @@ With a [config file](configuration.md) and a [saved password](password.md):
 ```console
 $ olaar -p data
 ╭──────────────────────────────────────────────────╮
-│ olaar  OneLogin → AWS  v2.1.1                    │
+│ olaar  OneLogin → AWS  v2.2.0                    │
 │ ya-onelogin-aws-assume-role, an unofficial fork  │
 ╰──────────────────────────────────────────────────╯
 ✔ Using the password saved in the keyring
