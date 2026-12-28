@@ -47,6 +47,16 @@ That's all. What happens next:
     Updated the password in the system keyring (service 'onelogin', account 'jane')
     ```
 
+5. **When your OneLogin password expires**, the tool says so and waits. Change
+   the password in OneLogin first, then type the new one; it replaces the saved
+   password once the login works:
+
+    ```text
+    Your OneLogin password has expired
+      Change it at https://my-company.onelogin.com, then type the new one here.
+    New OneLogin password:
+    ```
+
 The password is only saved after OneLogin accepted it, so a typo never ends up
 in the keyring.
 

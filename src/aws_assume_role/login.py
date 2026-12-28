@@ -218,6 +218,11 @@ def check_device_exists(devices, device_id):
     return False
 
 
+def is_password_expired(error_description):
+    # OneLogin says "Authentication Failed: Password expired"
+    return "password expired" in str(error_description).lower()
+
+
 def get_saml_response(client, username_or_email, password, app_id, onelogin_subdomain, ip=None, mfa_verify_info=None, cmd_otp=None,
                       mfa_device=None, poll_interval=DEFAULT_MFA_POLL_INTERVAL):
     saml_endpoint_response = client.get_saml_assertion(username_or_email, password, app_id, onelogin_subdomain, ip)
@@ -227,7 +232,6 @@ def get_saml_response(client, username_or_email, password, app_id, onelogin_subd
     while saml_endpoint_response is None or saml_endpoint_response.type == "pending":
         if saml_endpoint_response is None:
             if client.error in ['400', '401']:
-                error_msg = "\n\nError %s. %s" % (client.error, client.error_description)
                 if client.error_description == "Invalid subdomain":
                     ui.error("OneLogin doesn't know the subdomain '%s'" % onelogin_subdomain)
                     onelogin_subdomain = ui.ask_text("OneLogin subdomain (the part before .onelogin.com)")
@@ -236,6 +240,10 @@ def get_saml_response(client, username_or_email, password, app_id, onelogin_subd
                     ui.error("Wrong username or password" if client.error_description != "password is empty"
                              else "The password is empty")
                     password = ui.ask_password()
+                elif is_password_expired(client.error_description):
+                    ui.error("Your OneLogin password has expired")
+                    ui.note("  Change it at https://%s.onelogin.com, then type the new one here." % onelogin_subdomain)
+                    password = ui.ask_password("New OneLogin password")
                 elif client.error_description == "username is empty":
                     ui.error("The username is empty")
                     username_or_email = ui.ask_text("OneLogin username")
@@ -243,8 +251,10 @@ def get_saml_response(client, username_or_email, password, app_id, onelogin_subd
                     # An unrecognized 400/401 here is typically a wrong AWS app
                     # id (or an app the user isn't entitled to). Fail fast rather
                     # than re-submitting credentials, which can lock the account.
-                    raise Exception(error_msg + "\nVerify that the AWS app id is "
-                                    "correct and assigned to this user.")
+                    ui.error("OneLogin error %s: %s" % (client.error, client.error_description))
+                    if not str(client.error_description).startswith("Authentication Failed"):
+                        ui.note("  Verify that the AWS app id is correct and assigned to this user.")
+                    sys.exit(1)
             elif client.error is not None:
                 # Any other error (e.g. app not found, rate limited, server
                 # error) will not be resolved by re-sending the same request.
